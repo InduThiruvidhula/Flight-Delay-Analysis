@@ -1,0 +1,2433 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 0,
+  "metadata": {
+    "colab": {
+      "provenance": []
+    },
+    "kernelspec": {
+      "name": "python3",
+      "display_name": "Python 3"
+    },
+    "language_info": {
+      "name": "python"
+    }
+  },
+  "cells": [
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "IKUZ9MUVuaxc",
+        "outputId": "cac20abd-a7fe-4e28-c085-6236cdee471c"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Mounted at /content/drive\n"
+          ]
+        }
+      ],
+      "source": [
+        "from google.colab import drive\n",
+        "drive.mount('/content/drive')"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "import pandas as pd"
+      ],
+      "metadata": {
+        "id": "Je_O0ZMqzPtV"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df=pd.read_csv('/content/drive/MyDrive/flights delay.csv')"
+      ],
+      "metadata": {
+        "id": "Rr7HRrgrzavp"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df.head()"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 313
+        },
+        "id": "YTX5kO08ziQs",
+        "outputId": "095598dd-9623-438e-c318-24fe792476bb"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "   year  month  day  dep_time  sched_dep_time  dep_delay  arr_time  \\\n",
+              "0  2023      1    1       1.0            2038      203.0     328.0   \n",
+              "1  2023      1    1      18.0            2300       78.0     228.0   \n",
+              "2  2023      1    1      31.0            2344       47.0     500.0   \n",
+              "3  2023      1    1      33.0            2140      173.0     238.0   \n",
+              "4  2023      1    1      36.0            2048      228.0     223.0   \n",
+              "\n",
+              "   sched_arr_time  arr_delay carrier  flight tailnum origin dest  air_time  \\\n",
+              "0               3      205.0      UA     628  N25201    EWR  SMF     367.0   \n",
+              "1             135       53.0      DL     393  N830DN    JFK  ATL     108.0   \n",
+              "2             426       34.0      B6     371  N807JB    JFK  BQN     190.0   \n",
+              "3            2352      166.0      B6    1053  N265JB    JFK  CHS     108.0   \n",
+              "4            2252      211.0      UA     219  N17730    EWR  DTW      80.0   \n",
+              "\n",
+              "   distance  hour  minute            time_hour  \n",
+              "0    2500.0  20.0    38.0  2023-01-01 20:00:00  \n",
+              "1     760.0  23.0     0.0  2023-01-01 23:00:00  \n",
+              "2    1576.0  23.0    44.0  2023-01-01 23:00:00  \n",
+              "3     636.0  21.0    40.0  2023-01-01 21:00:00  \n",
+              "4     488.0  20.0    48.0  2023-01-01 20:00:00  "
+            ],
+            "text/html": [
+              "\n",
+              "  <div id=\"df-eb8e3b9d-fddb-4503-bc32-470143d129b3\" class=\"colab-df-container\">\n",
+              "    <div>\n",
+              "<style scoped>\n",
+              "    .dataframe tbody tr th:only-of-type {\n",
+              "        vertical-align: middle;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe tbody tr th {\n",
+              "        vertical-align: top;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe thead th {\n",
+              "        text-align: right;\n",
+              "    }\n",
+              "</style>\n",
+              "<table border=\"1\" class=\"dataframe\">\n",
+              "  <thead>\n",
+              "    <tr style=\"text-align: right;\">\n",
+              "      <th></th>\n",
+              "      <th>year</th>\n",
+              "      <th>month</th>\n",
+              "      <th>day</th>\n",
+              "      <th>dep_time</th>\n",
+              "      <th>sched_dep_time</th>\n",
+              "      <th>dep_delay</th>\n",
+              "      <th>arr_time</th>\n",
+              "      <th>sched_arr_time</th>\n",
+              "      <th>arr_delay</th>\n",
+              "      <th>carrier</th>\n",
+              "      <th>flight</th>\n",
+              "      <th>tailnum</th>\n",
+              "      <th>origin</th>\n",
+              "      <th>dest</th>\n",
+              "      <th>air_time</th>\n",
+              "      <th>distance</th>\n",
+              "      <th>hour</th>\n",
+              "      <th>minute</th>\n",
+              "      <th>time_hour</th>\n",
+              "    </tr>\n",
+              "  </thead>\n",
+              "  <tbody>\n",
+              "    <tr>\n",
+              "      <th>0</th>\n",
+              "      <td>2023</td>\n",
+              "      <td>1</td>\n",
+              "      <td>1</td>\n",
+              "      <td>1.0</td>\n",
+              "      <td>2038</td>\n",
+              "      <td>203.0</td>\n",
+              "      <td>328.0</td>\n",
+              "      <td>3</td>\n",
+              "      <td>205.0</td>\n",
+              "      <td>UA</td>\n",
+              "      <td>628</td>\n",
+              "      <td>N25201</td>\n",
+              "      <td>EWR</td>\n",
+              "      <td>SMF</td>\n",
+              "      <td>367.0</td>\n",
+              "      <td>2500.0</td>\n",
+              "      <td>20.0</td>\n",
+              "      <td>38.0</td>\n",
+              "      <td>2023-01-01 20:00:00</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>1</th>\n",
+              "      <td>2023</td>\n",
+              "      <td>1</td>\n",
+              "      <td>1</td>\n",
+              "      <td>18.0</td>\n",
+              "      <td>2300</td>\n",
+              "      <td>78.0</td>\n",
+              "      <td>228.0</td>\n",
+              "      <td>135</td>\n",
+              "      <td>53.0</td>\n",
+              "      <td>DL</td>\n",
+              "      <td>393</td>\n",
+              "      <td>N830DN</td>\n",
+              "      <td>JFK</td>\n",
+              "      <td>ATL</td>\n",
+              "      <td>108.0</td>\n",
+              "      <td>760.0</td>\n",
+              "      <td>23.0</td>\n",
+              "      <td>0.0</td>\n",
+              "      <td>2023-01-01 23:00:00</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>2</th>\n",
+              "      <td>2023</td>\n",
+              "      <td>1</td>\n",
+              "      <td>1</td>\n",
+              "      <td>31.0</td>\n",
+              "      <td>2344</td>\n",
+              "      <td>47.0</td>\n",
+              "      <td>500.0</td>\n",
+              "      <td>426</td>\n",
+              "      <td>34.0</td>\n",
+              "      <td>B6</td>\n",
+              "      <td>371</td>\n",
+              "      <td>N807JB</td>\n",
+              "      <td>JFK</td>\n",
+              "      <td>BQN</td>\n",
+              "      <td>190.0</td>\n",
+              "      <td>1576.0</td>\n",
+              "      <td>23.0</td>\n",
+              "      <td>44.0</td>\n",
+              "      <td>2023-01-01 23:00:00</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>3</th>\n",
+              "      <td>2023</td>\n",
+              "      <td>1</td>\n",
+              "      <td>1</td>\n",
+              "      <td>33.0</td>\n",
+              "      <td>2140</td>\n",
+              "      <td>173.0</td>\n",
+              "      <td>238.0</td>\n",
+              "      <td>2352</td>\n",
+              "      <td>166.0</td>\n",
+              "      <td>B6</td>\n",
+              "      <td>1053</td>\n",
+              "      <td>N265JB</td>\n",
+              "      <td>JFK</td>\n",
+              "      <td>CHS</td>\n",
+              "      <td>108.0</td>\n",
+              "      <td>636.0</td>\n",
+              "      <td>21.0</td>\n",
+              "      <td>40.0</td>\n",
+              "      <td>2023-01-01 21:00:00</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>4</th>\n",
+              "      <td>2023</td>\n",
+              "      <td>1</td>\n",
+              "      <td>1</td>\n",
+              "      <td>36.0</td>\n",
+              "      <td>2048</td>\n",
+              "      <td>228.0</td>\n",
+              "      <td>223.0</td>\n",
+              "      <td>2252</td>\n",
+              "      <td>211.0</td>\n",
+              "      <td>UA</td>\n",
+              "      <td>219</td>\n",
+              "      <td>N17730</td>\n",
+              "      <td>EWR</td>\n",
+              "      <td>DTW</td>\n",
+              "      <td>80.0</td>\n",
+              "      <td>488.0</td>\n",
+              "      <td>20.0</td>\n",
+              "      <td>48.0</td>\n",
+              "      <td>2023-01-01 20:00:00</td>\n",
+              "    </tr>\n",
+              "  </tbody>\n",
+              "</table>\n",
+              "</div>\n",
+              "    <div class=\"colab-df-buttons\">\n",
+              "\n",
+              "  <div class=\"colab-df-container\">\n",
+              "    <button class=\"colab-df-convert\" onclick=\"convertToInteractive('df-eb8e3b9d-fddb-4503-bc32-470143d129b3')\"\n",
+              "            title=\"Convert this dataframe to an interactive table.\"\n",
+              "            style=\"display:none;\">\n",
+              "\n",
+              "  <svg xmlns=\"http://www.w3.org/2000/svg\" height=\"24px\" viewBox=\"0 -960 960 960\">\n",
+              "    <path d=\"M120-120v-720h720v720H120Zm60-500h600v-160H180v160Zm220 220h160v-160H400v160Zm0 220h160v-160H400v160ZM180-400h160v-160H180v160Zm440 0h160v-160H620v160ZM180-180h160v-160H180v160Zm440 0h160v-160H620v160Z\"/>\n",
+              "  </svg>\n",
+              "    </button>\n",
+              "\n",
+              "  <style>\n",
+              "    .colab-df-container {\n",
+              "      display:flex;\n",
+              "      gap: 12px;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-convert {\n",
+              "      background-color: #E8F0FE;\n",
+              "      border: none;\n",
+              "      border-radius: 50%;\n",
+              "      cursor: pointer;\n",
+              "      display: none;\n",
+              "      fill: #1967D2;\n",
+              "      height: 32px;\n",
+              "      padding: 0 0 0 0;\n",
+              "      width: 32px;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-convert:hover {\n",
+              "      background-color: #E2EBFA;\n",
+              "      box-shadow: 0px 1px 2px rgba(60, 64, 67, 0.3), 0px 1px 3px 1px rgba(60, 64, 67, 0.15);\n",
+              "      fill: #174EA6;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-buttons div {\n",
+              "      margin-bottom: 4px;\n",
+              "    }\n",
+              "\n",
+              "    [theme=dark] .colab-df-convert {\n",
+              "      background-color: #3B4455;\n",
+              "      fill: #D2E3FC;\n",
+              "    }\n",
+              "\n",
+              "    [theme=dark] .colab-df-convert:hover {\n",
+              "      background-color: #434B5C;\n",
+              "      box-shadow: 0px 1px 3px 1px rgba(0, 0, 0, 0.15);\n",
+              "      filter: drop-shadow(0px 1px 2px rgba(0, 0, 0, 0.3));\n",
+              "      fill: #FFFFFF;\n",
+              "    }\n",
+              "  </style>\n",
+              "\n",
+              "    <script>\n",
+              "      const buttonEl =\n",
+              "        document.querySelector('#df-eb8e3b9d-fddb-4503-bc32-470143d129b3 button.colab-df-convert');\n",
+              "      buttonEl.style.display =\n",
+              "        google.colab.kernel.accessAllowed ? 'block' : 'none';\n",
+              "\n",
+              "      async function convertToInteractive(key) {\n",
+              "        const element = document.querySelector('#df-eb8e3b9d-fddb-4503-bc32-470143d129b3');\n",
+              "        const dataTable =\n",
+              "          await google.colab.kernel.invokeFunction('convertToInteractive',\n",
+              "                                                    [key], {});\n",
+              "        if (!dataTable) return;\n",
+              "\n",
+              "        const docLinkHtml = 'Like what you see? Visit the ' +\n",
+              "          '<a target=\"_blank\" href=https://colab.research.google.com/notebooks/data_table.ipynb>data table notebook</a>'\n",
+              "          + ' to learn more about interactive tables.';\n",
+              "        element.innerHTML = '';\n",
+              "        dataTable['output_type'] = 'display_data';\n",
+              "        await google.colab.output.renderOutput(dataTable, element);\n",
+              "        const docLink = document.createElement('div');\n",
+              "        docLink.innerHTML = docLinkHtml;\n",
+              "        element.appendChild(docLink);\n",
+              "      }\n",
+              "    </script>\n",
+              "  </div>\n",
+              "\n",
+              "\n",
+              "    </div>\n",
+              "  </div>\n"
+            ],
+            "application/vnd.google.colaboratory.intrinsic+json": {
+              "type": "dataframe",
+              "variable_name": "df"
+            }
+          },
+          "metadata": {},
+          "execution_count": 5
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df.shape"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "Q0DD9spdu8Hc",
+        "outputId": "adc0d52d-746d-45fc-9db7-d45fb00eba81"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "(435352, 19)"
+            ]
+          },
+          "metadata": {},
+          "execution_count": 7
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df.info()"
+      ],
+      "metadata": {
+        "id": "sqZVDYhqvHrD"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df.columns.tolist()"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "DmoBKFTUvKHl",
+        "outputId": "38d58dbc-ef00-4d57-a225-7756c2896a17"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "['year',\n",
+              " 'month',\n",
+              " 'day',\n",
+              " 'dep_time',\n",
+              " 'sched_dep_time',\n",
+              " 'dep_delay',\n",
+              " 'arr_time',\n",
+              " 'sched_arr_time',\n",
+              " 'arr_delay',\n",
+              " 'carrier',\n",
+              " 'flight',\n",
+              " 'tailnum',\n",
+              " 'origin',\n",
+              " 'dest',\n",
+              " 'air_time',\n",
+              " 'distance',\n",
+              " 'hour',\n",
+              " 'minute',\n",
+              " 'time_hour']"
+            ]
+          },
+          "metadata": {},
+          "execution_count": 21
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df.columns[df.columns.str.contains('')]"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "-2KWdQ_OvNWY",
+        "outputId": "3aa50551-bcbf-4905-af60-ea9a589ebd5e"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "Index(['year', 'month', 'day', 'dep_time', 'sched_dep_time', 'dep_delay',\n",
+              "       'arr_time', 'sched_arr_time', 'arr_delay', 'carrier', 'flight',\n",
+              "       'tailnum', 'origin', 'dest', 'air_time', 'distance', 'hour', 'minute',\n",
+              "       'time_hour'],\n",
+              "      dtype='object')"
+            ]
+          },
+          "metadata": {},
+          "execution_count": 9
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df.columns[df.columns.duplicated()]"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "0q7v-uPzvtfn",
+        "outputId": "d99e3a01-ef5c-4c10-ac5d-fe168d670c4e"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "Index([], dtype='object')"
+            ]
+          },
+          "metadata": {},
+          "execution_count": 10
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df.info()"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "RE2Erd2YwB79",
+        "outputId": "35fbff62-2b2b-48da-ede0-d2bf023c79e9"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "<class 'pandas.core.frame.DataFrame'>\n",
+            "RangeIndex: 435352 entries, 0 to 435351\n",
+            "Data columns (total 19 columns):\n",
+            " #   Column          Non-Null Count   Dtype  \n",
+            "---  ------          --------------   -----  \n",
+            " 0   year            435352 non-null  int64  \n",
+            " 1   month           435352 non-null  int64  \n",
+            " 2   day             435352 non-null  int64  \n",
+            " 3   dep_time        424614 non-null  float64\n",
+            " 4   sched_dep_time  435352 non-null  int64  \n",
+            " 5   dep_delay       424614 non-null  float64\n",
+            " 6   arr_time        423899 non-null  float64\n",
+            " 7   sched_arr_time  435352 non-null  int64  \n",
+            " 8   arr_delay       422818 non-null  float64\n",
+            " 9   carrier         435352 non-null  object \n",
+            " 10  flight          435352 non-null  int64  \n",
+            " 11  tailnum         433439 non-null  object \n",
+            " 12  origin          435352 non-null  object \n",
+            " 13  dest            435352 non-null  object \n",
+            " 14  air_time        422818 non-null  float64\n",
+            " 15  distance        435352 non-null  float64\n",
+            " 16  hour            435352 non-null  float64\n",
+            " 17  minute          435352 non-null  float64\n",
+            " 18  time_hour       435352 non-null  object \n",
+            "dtypes: float64(8), int64(6), object(5)\n",
+            "memory usage: 63.1+ MB\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df.dtypes"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 680
+        },
+        "collapsed": true,
+        "id": "DbDCMD-Uv4TB",
+        "outputId": "78fdaa12-2f12-4cb1-86cf-ca5527163e09"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "year                int64\n",
+              "month               int64\n",
+              "day                 int64\n",
+              "dep_time          float64\n",
+              "sched_dep_time      int64\n",
+              "dep_delay         float64\n",
+              "arr_time          float64\n",
+              "sched_arr_time      int64\n",
+              "arr_delay         float64\n",
+              "carrier            object\n",
+              "flight              int64\n",
+              "tailnum            object\n",
+              "origin             object\n",
+              "dest               object\n",
+              "air_time          float64\n",
+              "distance          float64\n",
+              "hour              float64\n",
+              "minute            float64\n",
+              "time_hour          object\n",
+              "dtype: object"
+            ],
+            "text/html": [
+              "<div>\n",
+              "<style scoped>\n",
+              "    .dataframe tbody tr th:only-of-type {\n",
+              "        vertical-align: middle;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe tbody tr th {\n",
+              "        vertical-align: top;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe thead th {\n",
+              "        text-align: right;\n",
+              "    }\n",
+              "</style>\n",
+              "<table border=\"1\" class=\"dataframe\">\n",
+              "  <thead>\n",
+              "    <tr style=\"text-align: right;\">\n",
+              "      <th></th>\n",
+              "      <th>0</th>\n",
+              "    </tr>\n",
+              "  </thead>\n",
+              "  <tbody>\n",
+              "    <tr>\n",
+              "      <th>year</th>\n",
+              "      <td>int64</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>month</th>\n",
+              "      <td>int64</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>day</th>\n",
+              "      <td>int64</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>dep_time</th>\n",
+              "      <td>float64</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>sched_dep_time</th>\n",
+              "      <td>int64</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>dep_delay</th>\n",
+              "      <td>float64</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>arr_time</th>\n",
+              "      <td>float64</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>sched_arr_time</th>\n",
+              "      <td>int64</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>arr_delay</th>\n",
+              "      <td>float64</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>carrier</th>\n",
+              "      <td>object</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>flight</th>\n",
+              "      <td>int64</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>tailnum</th>\n",
+              "      <td>object</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>origin</th>\n",
+              "      <td>object</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>dest</th>\n",
+              "      <td>object</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>air_time</th>\n",
+              "      <td>float64</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>distance</th>\n",
+              "      <td>float64</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>hour</th>\n",
+              "      <td>float64</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>minute</th>\n",
+              "      <td>float64</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>time_hour</th>\n",
+              "      <td>object</td>\n",
+              "    </tr>\n",
+              "  </tbody>\n",
+              "</table>\n",
+              "</div><br><label><b>dtype:</b> object</label>"
+            ]
+          },
+          "metadata": {},
+          "execution_count": 9
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df.isnull().sum()"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 680
+        },
+        "id": "LE4iWGErwDfW",
+        "outputId": "0d980abd-d76e-4f40-c759-ed3fac18eb20"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "year                  0\n",
+              "month                 0\n",
+              "day                   0\n",
+              "dep_time          10738\n",
+              "sched_dep_time        0\n",
+              "dep_delay         10738\n",
+              "arr_time          11453\n",
+              "sched_arr_time        0\n",
+              "arr_delay         12534\n",
+              "carrier               0\n",
+              "flight                0\n",
+              "tailnum            1913\n",
+              "origin                0\n",
+              "dest                  0\n",
+              "air_time          12534\n",
+              "distance              0\n",
+              "hour                  0\n",
+              "minute                0\n",
+              "time_hour             0\n",
+              "dtype: int64"
+            ],
+            "text/html": [
+              "<div>\n",
+              "<style scoped>\n",
+              "    .dataframe tbody tr th:only-of-type {\n",
+              "        vertical-align: middle;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe tbody tr th {\n",
+              "        vertical-align: top;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe thead th {\n",
+              "        text-align: right;\n",
+              "    }\n",
+              "</style>\n",
+              "<table border=\"1\" class=\"dataframe\">\n",
+              "  <thead>\n",
+              "    <tr style=\"text-align: right;\">\n",
+              "      <th></th>\n",
+              "      <th>0</th>\n",
+              "    </tr>\n",
+              "  </thead>\n",
+              "  <tbody>\n",
+              "    <tr>\n",
+              "      <th>year</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>month</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>day</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>dep_time</th>\n",
+              "      <td>10738</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>sched_dep_time</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>dep_delay</th>\n",
+              "      <td>10738</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>arr_time</th>\n",
+              "      <td>11453</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>sched_arr_time</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>arr_delay</th>\n",
+              "      <td>12534</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>carrier</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>flight</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>tailnum</th>\n",
+              "      <td>1913</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>origin</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>dest</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>air_time</th>\n",
+              "      <td>12534</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>distance</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>hour</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>minute</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>time_hour</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "  </tbody>\n",
+              "</table>\n",
+              "</div><br><label><b>dtype:</b> int64</label>"
+            ]
+          },
+          "metadata": {},
+          "execution_count": 15
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df.duplicated().sum()"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "iHdi_c0lwVVz",
+        "outputId": "71fc5d0c-f89f-478d-e71e-c038a6d36dc3"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "np.int64(0)"
+            ]
+          },
+          "metadata": {},
+          "execution_count": 6
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df.select_dtypes(include='object').columns"
+      ],
+      "metadata": {
+        "id": "at8jP82_wiJJ",
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "outputId": "571006c0-e061-4d78-882f-108010fc396f"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "Index(['carrier', 'tailnum', 'origin', 'dest', 'time_hour'], dtype='object')"
+            ]
+          },
+          "metadata": {},
+          "execution_count": 7
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "for col in df.select_dtypes(include='object').columns:\n",
+        "  print(col)\n",
+        "  print(df[col].unique()[:20])\n"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "PGXHb3Ait2bo",
+        "outputId": "d787ecd6-a485-4a39-adb6-8123593fcefd"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "carrier\n",
+            "['UA' 'DL' 'B6' 'AA' 'NK' 'WN' 'AS' 'YX' '9E' 'HA' 'G4' 'MQ' 'OO' 'F9']\n",
+            "tailnum\n",
+            "['N25201' 'N830DN' 'N807JB' 'N265JB' 'N17730' 'N925AN' 'N2043J' 'N918AN'\n",
+            " 'N13113' 'N912NK' 'N639JB' 'N659JB' 'N886NN' 'N310RF' 'N465UA' 'N76514'\n",
+            " 'N901NN' 'N925AT' 'N7825A' 'N117DU']\n",
+            "origin\n",
+            "['EWR' 'JFK' 'LGA']\n",
+            "dest\n",
+            "['SMF' 'ATL' 'BQN' 'CHS' 'DTW' 'MIA' 'ORD' 'IAH' 'FLL' 'PBI' 'MCO' 'BNA'\n",
+            " 'DEN' 'MSP' 'HOU' 'MDW' 'MYR' 'SEA' 'CLE' 'SJU']\n",
+            "time_hour\n",
+            "['2023-01-01 20:00:00' '2023-01-01 23:00:00' '2023-01-01 21:00:00'\n",
+            " '2023-01-01 05:00:00' '2023-01-01 06:00:00' '2023-01-01 07:00:00'\n",
+            " '2023-01-01 08:00:00' '2023-01-01 09:00:00' '2023-01-01 10:00:00'\n",
+            " '2023-01-01 11:00:00' '2023-01-01 12:00:00' '2023-01-01 13:00:00'\n",
+            " '2023-01-01 14:00:00' '2023-01-01 15:00:00' '2023-01-01 16:00:00'\n",
+            " '2023-01-01 17:00:00' '2023-01-01 18:00:00' '2023-01-01 19:00:00'\n",
+            " '2023-01-01 22:00:00' '2023-01-02 17:00:00']\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "for col in df.select_dtypes(include='object').columns:\n",
+        "    mask = df[col].str.contains(r'^\\s|\\s$', na=False)\n",
+        "\n",
+        "    if mask.any():\n",
+        "        print(f\"\\nColumn: {col}\")\n",
+        "        print(df.loc[mask, col].head(10))"
+      ],
+      "metadata": {
+        "id": "FHYr3xO3vB-U"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "for col in df.select_dtypes(include='object').columns:\n",
+        "    spaces = df[col].str.contains(r'^\\s|\\s$', na=False).sum()\n",
+        "    print(col, \":\", spaces)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "PIV7GnuBwG-S",
+        "outputId": "bc633e24-bfc4-4f8c-9c37-fe94b3c50cf8"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "carrier : 0\n",
+            "tailnum : 0\n",
+            "origin : 0\n",
+            "dest : 0\n",
+            "time_hour : 0\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df.describe(include ='all')"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 431
+        },
+        "id": "TaSS6jlFvCG2",
+        "outputId": "61ebfb22-53e4-407e-a37b-2630ed3579f5"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "            year          month            day       dep_time  sched_dep_time  \\\n",
+              "count   435352.0  435352.000000  435352.000000  424614.000000   435352.000000   \n",
+              "unique       NaN            NaN            NaN            NaN             NaN   \n",
+              "top          NaN            NaN            NaN            NaN             NaN   \n",
+              "freq         NaN            NaN            NaN            NaN             NaN   \n",
+              "mean      2023.0       6.422713      15.736475    1365.698738     1363.634668   \n",
+              "std          0.0       3.414399       8.767280     498.044482      478.278174   \n",
+              "min       2023.0       1.000000       1.000000       1.000000      500.000000   \n",
+              "25%       2023.0       3.000000       8.000000     931.000000      930.000000   \n",
+              "50%       2023.0       6.000000      16.000000    1357.000000     1359.000000   \n",
+              "75%       2023.0       9.000000      23.000000    1804.000000     1759.000000   \n",
+              "max       2023.0      12.000000      31.000000    2400.000000     2359.000000   \n",
+              "\n",
+              "            dep_delay       arr_time  sched_arr_time      arr_delay carrier  \\\n",
+              "count   424614.000000  423899.000000   435352.000000  422818.000000  435352   \n",
+              "unique            NaN            NaN             NaN            NaN      14   \n",
+              "top               NaN            NaN             NaN            NaN      YX   \n",
+              "freq              NaN            NaN             NaN            NaN   88785   \n",
+              "mean        13.837372    1496.509204     1551.548744       4.344803     NaN   \n",
+              "std         54.313852     550.498310      513.311580      57.868893     NaN   \n",
+              "min        -50.000000       1.000000        1.000000     -97.000000     NaN   \n",
+              "25%         -6.000000    1105.000000     1135.000000     -22.000000     NaN   \n",
+              "50%         -2.000000    1519.000000     1551.000000     -10.000000     NaN   \n",
+              "75%         10.000000    1946.000000     2007.000000       9.000000     NaN   \n",
+              "max       1813.000000    2400.000000     2359.000000    1812.000000     NaN   \n",
+              "\n",
+              "               flight tailnum  origin    dest       air_time       distance  \\\n",
+              "count   435352.000000  433439  435352  435352  422818.000000  435352.000000   \n",
+              "unique            NaN    5117       3     118            NaN            NaN   \n",
+              "top               NaN  N490PX     LGA     BOS            NaN            NaN   \n",
+              "freq              NaN     736  163726   19036            NaN            NaN   \n",
+              "mean       785.155449     NaN     NaN     NaN     141.820258     977.502981   \n",
+              "std        497.449962     NaN     NaN     NaN      89.172558     702.857514   \n",
+              "min          1.000000     NaN     NaN     NaN      18.000000      80.000000   \n",
+              "25%        364.000000     NaN     NaN     NaN      77.000000     479.000000   \n",
+              "50%        734.000000     NaN     NaN     NaN     121.000000     762.000000   \n",
+              "75%       1188.000000     NaN     NaN     NaN     177.000000    1182.000000   \n",
+              "max       1972.000000     NaN     NaN     NaN     701.000000    4983.000000   \n",
+              "\n",
+              "                 hour         minute            time_hour  \n",
+              "count   435352.000000  435352.000000               435352  \n",
+              "unique            NaN            NaN                 6743  \n",
+              "top               NaN            NaN  2023-09-18 09:00:00  \n",
+              "freq              NaN            NaN                  104  \n",
+              "mean        13.351079      28.526755                  NaN  \n",
+              "std          4.757556      19.614842                  NaN  \n",
+              "min          5.000000       0.000000                  NaN  \n",
+              "25%          9.000000      10.000000                  NaN  \n",
+              "50%         13.000000      29.000000                  NaN  \n",
+              "75%         17.000000      45.000000                  NaN  \n",
+              "max         23.000000      59.000000                  NaN  "
+            ],
+            "text/html": [
+              "\n",
+              "  <div id=\"df-80f77537-5276-4791-af10-35783aad8dfe\" class=\"colab-df-container\">\n",
+              "    <div>\n",
+              "<style scoped>\n",
+              "    .dataframe tbody tr th:only-of-type {\n",
+              "        vertical-align: middle;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe tbody tr th {\n",
+              "        vertical-align: top;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe thead th {\n",
+              "        text-align: right;\n",
+              "    }\n",
+              "</style>\n",
+              "<table border=\"1\" class=\"dataframe\">\n",
+              "  <thead>\n",
+              "    <tr style=\"text-align: right;\">\n",
+              "      <th></th>\n",
+              "      <th>year</th>\n",
+              "      <th>month</th>\n",
+              "      <th>day</th>\n",
+              "      <th>dep_time</th>\n",
+              "      <th>sched_dep_time</th>\n",
+              "      <th>dep_delay</th>\n",
+              "      <th>arr_time</th>\n",
+              "      <th>sched_arr_time</th>\n",
+              "      <th>arr_delay</th>\n",
+              "      <th>carrier</th>\n",
+              "      <th>flight</th>\n",
+              "      <th>tailnum</th>\n",
+              "      <th>origin</th>\n",
+              "      <th>dest</th>\n",
+              "      <th>air_time</th>\n",
+              "      <th>distance</th>\n",
+              "      <th>hour</th>\n",
+              "      <th>minute</th>\n",
+              "      <th>time_hour</th>\n",
+              "    </tr>\n",
+              "  </thead>\n",
+              "  <tbody>\n",
+              "    <tr>\n",
+              "      <th>count</th>\n",
+              "      <td>435352.0</td>\n",
+              "      <td>435352.000000</td>\n",
+              "      <td>435352.000000</td>\n",
+              "      <td>424614.000000</td>\n",
+              "      <td>435352.000000</td>\n",
+              "      <td>424614.000000</td>\n",
+              "      <td>423899.000000</td>\n",
+              "      <td>435352.000000</td>\n",
+              "      <td>422818.000000</td>\n",
+              "      <td>435352</td>\n",
+              "      <td>435352.000000</td>\n",
+              "      <td>433439</td>\n",
+              "      <td>435352</td>\n",
+              "      <td>435352</td>\n",
+              "      <td>422818.000000</td>\n",
+              "      <td>435352.000000</td>\n",
+              "      <td>435352.000000</td>\n",
+              "      <td>435352.000000</td>\n",
+              "      <td>435352</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>unique</th>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>14</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>5117</td>\n",
+              "      <td>3</td>\n",
+              "      <td>118</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>6743</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>top</th>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>YX</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>N490PX</td>\n",
+              "      <td>LGA</td>\n",
+              "      <td>BOS</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>2023-09-18 09:00:00</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>freq</th>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>88785</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>736</td>\n",
+              "      <td>163726</td>\n",
+              "      <td>19036</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>104</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>mean</th>\n",
+              "      <td>2023.0</td>\n",
+              "      <td>6.422713</td>\n",
+              "      <td>15.736475</td>\n",
+              "      <td>1365.698738</td>\n",
+              "      <td>1363.634668</td>\n",
+              "      <td>13.837372</td>\n",
+              "      <td>1496.509204</td>\n",
+              "      <td>1551.548744</td>\n",
+              "      <td>4.344803</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>785.155449</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>141.820258</td>\n",
+              "      <td>977.502981</td>\n",
+              "      <td>13.351079</td>\n",
+              "      <td>28.526755</td>\n",
+              "      <td>NaN</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>std</th>\n",
+              "      <td>0.0</td>\n",
+              "      <td>3.414399</td>\n",
+              "      <td>8.767280</td>\n",
+              "      <td>498.044482</td>\n",
+              "      <td>478.278174</td>\n",
+              "      <td>54.313852</td>\n",
+              "      <td>550.498310</td>\n",
+              "      <td>513.311580</td>\n",
+              "      <td>57.868893</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>497.449962</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>89.172558</td>\n",
+              "      <td>702.857514</td>\n",
+              "      <td>4.757556</td>\n",
+              "      <td>19.614842</td>\n",
+              "      <td>NaN</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>min</th>\n",
+              "      <td>2023.0</td>\n",
+              "      <td>1.000000</td>\n",
+              "      <td>1.000000</td>\n",
+              "      <td>1.000000</td>\n",
+              "      <td>500.000000</td>\n",
+              "      <td>-50.000000</td>\n",
+              "      <td>1.000000</td>\n",
+              "      <td>1.000000</td>\n",
+              "      <td>-97.000000</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>1.000000</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>18.000000</td>\n",
+              "      <td>80.000000</td>\n",
+              "      <td>5.000000</td>\n",
+              "      <td>0.000000</td>\n",
+              "      <td>NaN</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>25%</th>\n",
+              "      <td>2023.0</td>\n",
+              "      <td>3.000000</td>\n",
+              "      <td>8.000000</td>\n",
+              "      <td>931.000000</td>\n",
+              "      <td>930.000000</td>\n",
+              "      <td>-6.000000</td>\n",
+              "      <td>1105.000000</td>\n",
+              "      <td>1135.000000</td>\n",
+              "      <td>-22.000000</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>364.000000</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>77.000000</td>\n",
+              "      <td>479.000000</td>\n",
+              "      <td>9.000000</td>\n",
+              "      <td>10.000000</td>\n",
+              "      <td>NaN</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>50%</th>\n",
+              "      <td>2023.0</td>\n",
+              "      <td>6.000000</td>\n",
+              "      <td>16.000000</td>\n",
+              "      <td>1357.000000</td>\n",
+              "      <td>1359.000000</td>\n",
+              "      <td>-2.000000</td>\n",
+              "      <td>1519.000000</td>\n",
+              "      <td>1551.000000</td>\n",
+              "      <td>-10.000000</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>734.000000</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>121.000000</td>\n",
+              "      <td>762.000000</td>\n",
+              "      <td>13.000000</td>\n",
+              "      <td>29.000000</td>\n",
+              "      <td>NaN</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>75%</th>\n",
+              "      <td>2023.0</td>\n",
+              "      <td>9.000000</td>\n",
+              "      <td>23.000000</td>\n",
+              "      <td>1804.000000</td>\n",
+              "      <td>1759.000000</td>\n",
+              "      <td>10.000000</td>\n",
+              "      <td>1946.000000</td>\n",
+              "      <td>2007.000000</td>\n",
+              "      <td>9.000000</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>1188.000000</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>177.000000</td>\n",
+              "      <td>1182.000000</td>\n",
+              "      <td>17.000000</td>\n",
+              "      <td>45.000000</td>\n",
+              "      <td>NaN</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>max</th>\n",
+              "      <td>2023.0</td>\n",
+              "      <td>12.000000</td>\n",
+              "      <td>31.000000</td>\n",
+              "      <td>2400.000000</td>\n",
+              "      <td>2359.000000</td>\n",
+              "      <td>1813.000000</td>\n",
+              "      <td>2400.000000</td>\n",
+              "      <td>2359.000000</td>\n",
+              "      <td>1812.000000</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>1972.000000</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>NaN</td>\n",
+              "      <td>701.000000</td>\n",
+              "      <td>4983.000000</td>\n",
+              "      <td>23.000000</td>\n",
+              "      <td>59.000000</td>\n",
+              "      <td>NaN</td>\n",
+              "    </tr>\n",
+              "  </tbody>\n",
+              "</table>\n",
+              "</div>\n",
+              "    <div class=\"colab-df-buttons\">\n",
+              "\n",
+              "  <div class=\"colab-df-container\">\n",
+              "    <button class=\"colab-df-convert\" onclick=\"convertToInteractive('df-80f77537-5276-4791-af10-35783aad8dfe')\"\n",
+              "            title=\"Convert this dataframe to an interactive table.\"\n",
+              "            style=\"display:none;\">\n",
+              "\n",
+              "  <svg xmlns=\"http://www.w3.org/2000/svg\" height=\"24px\" viewBox=\"0 -960 960 960\">\n",
+              "    <path d=\"M120-120v-720h720v720H120Zm60-500h600v-160H180v160Zm220 220h160v-160H400v160Zm0 220h160v-160H400v160ZM180-400h160v-160H180v160Zm440 0h160v-160H620v160ZM180-180h160v-160H180v160Zm440 0h160v-160H620v160Z\"/>\n",
+              "  </svg>\n",
+              "    </button>\n",
+              "\n",
+              "  <style>\n",
+              "    .colab-df-container {\n",
+              "      display:flex;\n",
+              "      gap: 12px;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-convert {\n",
+              "      background-color: #E8F0FE;\n",
+              "      border: none;\n",
+              "      border-radius: 50%;\n",
+              "      cursor: pointer;\n",
+              "      display: none;\n",
+              "      fill: #1967D2;\n",
+              "      height: 32px;\n",
+              "      padding: 0 0 0 0;\n",
+              "      width: 32px;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-convert:hover {\n",
+              "      background-color: #E2EBFA;\n",
+              "      box-shadow: 0px 1px 2px rgba(60, 64, 67, 0.3), 0px 1px 3px 1px rgba(60, 64, 67, 0.15);\n",
+              "      fill: #174EA6;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-buttons div {\n",
+              "      margin-bottom: 4px;\n",
+              "    }\n",
+              "\n",
+              "    [theme=dark] .colab-df-convert {\n",
+              "      background-color: #3B4455;\n",
+              "      fill: #D2E3FC;\n",
+              "    }\n",
+              "\n",
+              "    [theme=dark] .colab-df-convert:hover {\n",
+              "      background-color: #434B5C;\n",
+              "      box-shadow: 0px 1px 3px 1px rgba(0, 0, 0, 0.15);\n",
+              "      filter: drop-shadow(0px 1px 2px rgba(0, 0, 0, 0.3));\n",
+              "      fill: #FFFFFF;\n",
+              "    }\n",
+              "  </style>\n",
+              "\n",
+              "    <script>\n",
+              "      const buttonEl =\n",
+              "        document.querySelector('#df-80f77537-5276-4791-af10-35783aad8dfe button.colab-df-convert');\n",
+              "      buttonEl.style.display =\n",
+              "        google.colab.kernel.accessAllowed ? 'block' : 'none';\n",
+              "\n",
+              "      async function convertToInteractive(key) {\n",
+              "        const element = document.querySelector('#df-80f77537-5276-4791-af10-35783aad8dfe');\n",
+              "        const dataTable =\n",
+              "          await google.colab.kernel.invokeFunction('convertToInteractive',\n",
+              "                                                    [key], {});\n",
+              "        if (!dataTable) return;\n",
+              "\n",
+              "        const docLinkHtml = 'Like what you see? Visit the ' +\n",
+              "          '<a target=\"_blank\" href=https://colab.research.google.com/notebooks/data_table.ipynb>data table notebook</a>'\n",
+              "          + ' to learn more about interactive tables.';\n",
+              "        element.innerHTML = '';\n",
+              "        dataTable['output_type'] = 'display_data';\n",
+              "        await google.colab.output.renderOutput(dataTable, element);\n",
+              "        const docLink = document.createElement('div');\n",
+              "        docLink.innerHTML = docLinkHtml;\n",
+              "        element.appendChild(docLink);\n",
+              "      }\n",
+              "    </script>\n",
+              "  </div>\n",
+              "\n",
+              "\n",
+              "    </div>\n",
+              "  </div>\n"
+            ],
+            "application/vnd.google.colaboratory.intrinsic+json": {
+              "type": "dataframe",
+              "summary": "{\n  \"name\": \"df\",\n  \"rows\": 11,\n  \"fields\": [\n    {\n      \"column\": \"year\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 153308.74849955563,\n        \"min\": 0.0,\n        \"max\": 435352.0,\n        \"num_unique_values\": 3,\n        \"samples\": [\n          435352.0,\n          2023.0,\n          0.0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"month\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 153918.11315569966,\n        \"min\": 1.0,\n        \"max\": 435352.0,\n        \"num_unique_values\": 8,\n        \"samples\": [\n          6.422713114904721,\n          6.0,\n          435352.0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"day\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 153914.9482532606,\n        \"min\": 1.0,\n        \"max\": 435352.0,\n        \"num_unique_values\": 8,\n        \"samples\": [\n          15.736475311931494,\n          16.0,\n          435352.0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"dep_time\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 149703.4815626127,\n        \"min\": 1.0,\n        \"max\": 424614.0,\n        \"num_unique_values\": 8,\n        \"samples\": [\n          1365.6987381480592,\n          1357.0,\n          424614.0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"sched_dep_time\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 153479.57998105208,\n        \"min\": 478.27817406321793,\n        \"max\": 435352.0,\n        \"num_unique_values\": 8,\n        \"samples\": [\n          1363.6346680387364,\n          1359.0,\n          435352.0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"dep_delay\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 150032.4703656347,\n        \"min\": -50.0,\n        \"max\": 424614.0,\n        \"num_unique_values\": 8,\n        \"samples\": [\n          13.837372295779225,\n          -2.0,\n          424614.0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"arr_time\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 149417.36281199913,\n        \"min\": 1.0,\n        \"max\": 423899.0,\n        \"num_unique_values\": 8,\n        \"samples\": [\n          1496.5092038433684,\n          1519.0,\n          423899.0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"sched_arr_time\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 153461.55375262946,\n        \"min\": 1.0,\n        \"max\": 435352.0,\n        \"num_unique_values\": 8,\n        \"samples\": [\n          1551.5487444642497,\n          1551.0,\n          435352.0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"arr_delay\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 149401.50234914795,\n        \"min\": -97.0,\n        \"max\": 422818.0,\n        \"num_unique_values\": 8,\n        \"samples\": [\n          4.344803201377425,\n          -10.0,\n          422818.0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"carrier\",\n      \"properties\": {\n        \"dtype\": \"category\",\n        \"num_unique_values\": 4,\n        \"samples\": [\n          14,\n          \"88785\",\n          \"435352\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"flight\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 153641.42056795373,\n        \"min\": 1.0,\n        \"max\": 435352.0,\n        \"num_unique_values\": 8,\n        \"samples\": [\n          785.155448924089,\n          734.0,\n          435352.0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"tailnum\",\n      \"properties\": {\n        \"dtype\": \"category\",\n        \"num_unique_values\": 4,\n        \"samples\": [\n          5117,\n          \"736\",\n          \"433439\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"origin\",\n      \"properties\": {\n        \"dtype\": \"category\",\n        \"num_unique_values\": 4,\n        \"samples\": [\n          3,\n          \"163726\",\n          \"435352\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"dest\",\n      \"properties\": {\n        \"dtype\": \"category\",\n        \"num_unique_values\": 4,\n        \"samples\": [\n          118,\n          \"19036\",\n          \"435352\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"air_time\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 149421.9686555415,\n        \"min\": 18.0,\n        \"max\": 422818.0,\n        \"num_unique_values\": 8,\n        \"samples\": [\n          141.82025836175376,\n          121.0,\n          422818.0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"distance\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 153464.87998449022,\n        \"min\": 80.0,\n        \"max\": 435352.0,\n        \"num_unique_values\": 8,\n        \"samples\": [\n          977.5029814954336,\n          762.0,\n          435352.0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"hour\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 153915.87718660332,\n        \"min\": 4.757555723468229,\n        \"max\": 435352.0,\n        \"num_unique_values\": 8,\n        \"samples\": [\n          13.351079126775575,\n          13.0,\n          435352.0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"minute\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 153910.52271900725,\n        \"min\": 0.0,\n        \"max\": 435352.0,\n        \"num_unique_values\": 8,\n        \"samples\": [\n          28.526755361179,\n          29.0,\n          435352.0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"time_hour\",\n      \"properties\": {\n        \"dtype\": \"date\",\n        \"min\": \"1970-01-01 00:00:00.000000104\",\n        \"max\": \"2023-09-18 09:00:00\",\n        \"num_unique_values\": 4,\n        \"samples\": [\n          6743,\n          \"104\",\n          \"435352\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    }\n  ]\n}"
+            }
+          },
+          "metadata": {},
+          "execution_count": 11
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "print(\"Invalid month:\", (~df['month'].between(1, 12)).sum())\n",
+        "\n",
+        "print(\"Invalid day:\", (~df['day'].between(1, 31)).sum())\n",
+        "\n",
+        "print(\"Invalid hour:\", (~df['hour'].between(0, 23)).sum())\n",
+        "\n",
+        "print(\"Invalid minute:\", (~df['minute'].between(0, 59)).sum())\n",
+        "\n",
+        "print(\"Zero or Negative Air Time:\", (df['air_time'] <= 0).sum())\n",
+        "\n",
+        "print(\"Zero or Negative Distance:\", (df['distance'] <= 0).sum())"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "jbdWLXUQxQYo",
+        "outputId": "d771db84-ce82-49da-d366-768b1ba22efe"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Invalid month: 0\n",
+            "Invalid day: 0\n",
+            "Invalid hour: 0\n",
+            "Invalid minute: 0\n",
+            "Zero or Negative Air Time: 0\n",
+            "Zero or Negative Distance: 0\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "time_cols = ['dep_time', 'sched_dep_time',\n",
+        "             'arr_time', 'sched_arr_time']\n",
+        "\n",
+        "for col in time_cols:\n",
+        "    invalid = (\n",
+        "        (df[col].notna()) &\n",
+        "        (\n",
+        "            (df[col] < 0) |\n",
+        "            (df[col] > 2359) |\n",
+        "            ((df[col] % 100) > 59)\n",
+        "        )\n",
+        "    )\n",
+        "    print(col, \":\", invalid.sum())"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "VjZvkpGexenK",
+        "outputId": "3d563440-e1db-42db-bbc8-ceb5011a6c02"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "dep_time : 27\n",
+            "sched_dep_time : 0\n",
+            "arr_time : 198\n",
+            "sched_arr_time : 0\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "time_cols = ['dep_time', 'arr_time']\n",
+        "\n",
+        "for col in time_cols:\n",
+        "    invalid = (\n",
+        "        df[col].notna() &\n",
+        "        (\n",
+        "            (df[col] < 0) |\n",
+        "            (df[col] > 2359) |\n",
+        "            ((df[col] % 100) > 59)\n",
+        "        )\n",
+        "    )\n",
+        "\n",
+        "    print(f\"\\n{col} invalid values:\")\n",
+        "    print(df.loc[invalid, col].value_counts().head(30))"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "lxBdwkfQx-uC",
+        "outputId": "dca7a286-1c78-45c2-e150-f915b6e86c42"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "\n",
+            "dep_time invalid values:\n",
+            "dep_time\n",
+            "2400.0    27\n",
+            "Name: count, dtype: int64\n",
+            "\n",
+            "arr_time invalid values:\n",
+            "arr_time\n",
+            "2400.0    198\n",
+            "Name: count, dtype: int64\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df_clean=df.copy()"
+      ],
+      "metadata": {
+        "id": "c1EKjNWly87V"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [],
+      "metadata": {
+        "id": "foI__7hey8q2"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df_clean['dep_time'] = df_clean['dep_time'].replace(2400,0)\n",
+        "df_clean['arr_time'] = df_clean['arr_time'].replace(2400,0)"
+      ],
+      "metadata": {
+        "id": "09p-6ntEy0Lq"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "for col in ['dep_time', 'sched_dep_time',\n",
+        "            'arr_time', 'sched_arr_time']:\n",
+        "\n",
+        "    invalid = (\n",
+        "        df_clean[col].notna() &\n",
+        "        (\n",
+        "            (df_clean[col] < 0) |\n",
+        "            (df_clean[col] > 2359) |\n",
+        "            ((df_clean[col] % 100) > 59)\n",
+        "        )\n",
+        "    )\n",
+        "\n",
+        "    print(col, \":\", invalid.sum())"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "6sRdovPOzwZ0",
+        "outputId": "04cb0a28-5c0f-4ffa-8774-817be0a050d2"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "dep_time : 0\n",
+            "sched_dep_time : 0\n",
+            "arr_time : 0\n",
+            "sched_arr_time : 0\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df_clean.isnull().sum()"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 680
+        },
+        "id": "cbwBT19Wz3cW",
+        "outputId": "8d67a1a8-5096-496e-c272-afe9c5b1bc53"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "year                  0\n",
+              "month                 0\n",
+              "day                   0\n",
+              "dep_time          10738\n",
+              "sched_dep_time        0\n",
+              "dep_delay         10738\n",
+              "arr_time          11453\n",
+              "sched_arr_time        0\n",
+              "arr_delay         12534\n",
+              "carrier               0\n",
+              "flight                0\n",
+              "tailnum            1913\n",
+              "origin                0\n",
+              "dest                  0\n",
+              "air_time          12534\n",
+              "distance              0\n",
+              "hour                  0\n",
+              "minute                0\n",
+              "time_hour             0\n",
+              "dtype: int64"
+            ],
+            "text/html": [
+              "<div>\n",
+              "<style scoped>\n",
+              "    .dataframe tbody tr th:only-of-type {\n",
+              "        vertical-align: middle;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe tbody tr th {\n",
+              "        vertical-align: top;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe thead th {\n",
+              "        text-align: right;\n",
+              "    }\n",
+              "</style>\n",
+              "<table border=\"1\" class=\"dataframe\">\n",
+              "  <thead>\n",
+              "    <tr style=\"text-align: right;\">\n",
+              "      <th></th>\n",
+              "      <th>0</th>\n",
+              "    </tr>\n",
+              "  </thead>\n",
+              "  <tbody>\n",
+              "    <tr>\n",
+              "      <th>year</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>month</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>day</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>dep_time</th>\n",
+              "      <td>10738</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>sched_dep_time</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>dep_delay</th>\n",
+              "      <td>10738</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>arr_time</th>\n",
+              "      <td>11453</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>sched_arr_time</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>arr_delay</th>\n",
+              "      <td>12534</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>carrier</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>flight</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>tailnum</th>\n",
+              "      <td>1913</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>origin</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>dest</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>air_time</th>\n",
+              "      <td>12534</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>distance</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>hour</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>minute</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>time_hour</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "  </tbody>\n",
+              "</table>\n",
+              "</div><br><label><b>dtype:</b> int64</label>"
+            ]
+          },
+          "metadata": {},
+          "execution_count": 19
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "missing_cols = [\n",
+        "    'dep_time', 'dep_delay',\n",
+        "    'arr_time', 'arr_delay',\n",
+        "    'tailnum', 'air_time'\n",
+        "]\n",
+        "\n",
+        "for col in missing_cols:\n",
+        "    print(f\"\\n{col}\")\n",
+        "    print(df_clean[df_clean[col].isnull()]\n",
+        "          [['dep_time', 'dep_delay', 'arr_time',\n",
+        "            'arr_delay', 'air_time']].head(5))"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "z5AfytSQ04vO",
+        "outputId": "6d04dc08-427a-4ade-ba97-2c2f4b86e517"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "\n",
+            "dep_time\n",
+            "     dep_time  dep_delay  arr_time  arr_delay  air_time\n",
+            "860       NaN        NaN       NaN        NaN       NaN\n",
+            "861       NaN        NaN       NaN        NaN       NaN\n",
+            "862       NaN        NaN       NaN        NaN       NaN\n",
+            "863       NaN        NaN       NaN        NaN       NaN\n",
+            "864       NaN        NaN       NaN        NaN       NaN\n",
+            "\n",
+            "dep_delay\n",
+            "     dep_time  dep_delay  arr_time  arr_delay  air_time\n",
+            "860       NaN        NaN       NaN        NaN       NaN\n",
+            "861       NaN        NaN       NaN        NaN       NaN\n",
+            "862       NaN        NaN       NaN        NaN       NaN\n",
+            "863       NaN        NaN       NaN        NaN       NaN\n",
+            "864       NaN        NaN       NaN        NaN       NaN\n",
+            "\n",
+            "arr_time\n",
+            "     dep_time  dep_delay  arr_time  arr_delay  air_time\n",
+            "207     949.0       49.0       NaN        NaN       NaN\n",
+            "860       NaN        NaN       NaN        NaN       NaN\n",
+            "861       NaN        NaN       NaN        NaN       NaN\n",
+            "862       NaN        NaN       NaN        NaN       NaN\n",
+            "863       NaN        NaN       NaN        NaN       NaN\n",
+            "\n",
+            "arr_delay\n",
+            "     dep_time  dep_delay  arr_time  arr_delay  air_time\n",
+            "91      753.0       23.0    1211.0        NaN       NaN\n",
+            "207     949.0       49.0       NaN        NaN       NaN\n",
+            "754    2000.0        1.0    1537.0        NaN       NaN\n",
+            "821    2151.0       -8.0    1110.0        NaN       NaN\n",
+            "860       NaN        NaN       NaN        NaN       NaN\n",
+            "\n",
+            "tailnum\n",
+            "      dep_time  dep_delay  arr_time  arr_delay  air_time\n",
+            "860        NaN        NaN       NaN        NaN       NaN\n",
+            "864        NaN        NaN       NaN        NaN       NaN\n",
+            "1838       NaN        NaN       NaN        NaN       NaN\n",
+            "1847       NaN        NaN       NaN        NaN       NaN\n",
+            "1848       NaN        NaN       NaN        NaN       NaN\n",
+            "\n",
+            "air_time\n",
+            "     dep_time  dep_delay  arr_time  arr_delay  air_time\n",
+            "91      753.0       23.0    1211.0        NaN       NaN\n",
+            "207     949.0       49.0       NaN        NaN       NaN\n",
+            "754    2000.0        1.0    1537.0        NaN       NaN\n",
+            "821    2151.0       -8.0    1110.0        NaN       NaN\n",
+            "860       NaN        NaN       NaN        NaN       NaN\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "cols = [\n",
+        "    'dep_time', 'dep_delay',\n",
+        "    'arr_time', 'arr_delay',\n",
+        "    'air_time', 'tailnum'\n",
+        "]\n",
+        "\n",
+        "print(df_clean[cols].isnull().sum(axis=1).value_counts().sort_index())"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "Yb-TdfAx1p9g",
+        "outputId": "998ead4a-5182-4282-adb5-c25c0c9e5a3b"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "0    422818\n",
+            "2      1081\n",
+            "3       715\n",
+            "5      8825\n",
+            "6      1913\n",
+            "Name: count, dtype: int64\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "missing_all = df_clean[\n",
+        "    df_clean[cols].isnull().all(axis=1)\n",
+        "]\n",
+        "\n",
+        "print(\"Rows with all 6 missing:\", len(missing_all))\n",
+        "\n",
+        "print(missing_all.head(10))"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "FVWxOTGf2TuY",
+        "outputId": "5b836902-2d84-4779-b84e-351daeea4fa1"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Rows with all 6 missing: 1913\n",
+            "      year  month  day  dep_time  sched_dep_time  dep_delay  arr_time  \\\n",
+            "860   2023      1    1       NaN            2245        NaN       NaN   \n",
+            "864   2023      1    1       NaN            2030        NaN       NaN   \n",
+            "1838  2023      1    2       NaN            1155        NaN       NaN   \n",
+            "1847  2023      1    2       NaN            1954        NaN       NaN   \n",
+            "1848  2023      1    2       NaN            2036        NaN       NaN   \n",
+            "1849  2023      1    2       NaN            1429        NaN       NaN   \n",
+            "1850  2023      1    2       NaN            2059        NaN       NaN   \n",
+            "1851  2023      1    2       NaN            1442        NaN       NaN   \n",
+            "1852  2023      1    2       NaN            1503        NaN       NaN   \n",
+            "1853  2023      1    2       NaN            2149        NaN       NaN   \n",
+            "\n",
+            "      sched_arr_time  arr_delay carrier  flight tailnum origin dest  air_time  \\\n",
+            "860              146        NaN      F9     565     NaN    LGA  MCO       NaN   \n",
+            "864             2334        NaN      UA     894     NaN    EWR  LAX       NaN   \n",
+            "1838            1401        NaN      G4    1104     NaN    EWR  VPS       NaN   \n",
+            "1847              50        NaN      UA     247     NaN    EWR  BQN       NaN   \n",
+            "1848            2301        NaN      UA     191     NaN    EWR  MSY       NaN   \n",
+            "1849            1743        NaN      UA     747     NaN    EWR  RSW       NaN   \n",
+            "1850            2313        NaN      UA     630     NaN    EWR  CHS       NaN   \n",
+            "1851            1755        NaN      UA     606     NaN    EWR  MIA       NaN   \n",
+            "1852            1738        NaN      UA     551     NaN    EWR  JAX       NaN   \n",
+            "1853            2320        NaN      UA     473     NaN    EWR  PIT       NaN   \n",
+            "\n",
+            "      distance  hour  minute            time_hour  \n",
+            "860      950.0  22.0    45.0  2023-01-01 22:00:00  \n",
+            "864     2454.0  20.0    30.0  2023-01-01 20:00:00  \n",
+            "1838     988.0  11.0    55.0  2023-01-02 11:00:00  \n",
+            "1847    1585.0  19.0    54.0  2023-01-02 19:00:00  \n",
+            "1848    1167.0  20.0    36.0  2023-01-02 20:00:00  \n",
+            "1849    1068.0  14.0    29.0  2023-01-02 14:00:00  \n",
+            "1850     628.0  20.0    59.0  2023-01-02 20:00:00  \n",
+            "1851    1085.0  14.0    42.0  2023-01-02 14:00:00  \n",
+            "1852     820.0  15.0     3.0  2023-01-02 15:00:00  \n",
+            "1853     319.0  21.0    49.0  2023-01-02 21:00:00  \n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "print(\"Total rows:\", len(df_clean))\n",
+        "\n",
+        "print(\"Rows with all 6 missing:\",\n",
+        "      df_clean[cols].isnull().all(axis=1).sum())\n",
+        "\n",
+        "print(\"Rows with complete flight details:\",\n",
+        "      df_clean[cols].notnull().all(axis=1).sum())"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "awv14Y0j26d5",
+        "outputId": "0c972e1b-403e-43bd-de08-311aa93734f7"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Total rows: 435352\n",
+            "Rows with all 6 missing: 1913\n",
+            "Rows with complete flight details: 422818\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "cat_cols = ['carrier', 'origin', 'dest']\n",
+        "\n",
+        "for col in cat_cols:\n",
+        "    print(f\"\\n{col}\")\n",
+        "    print(\"Unique values:\", df_clean[col].nunique())\n",
+        "    print(df_clean[col].unique())"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "bJlp33Uy3Zb4",
+        "outputId": "b2363860-0a4c-42c0-91c5-49bcaba0f3bf"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "\n",
+            "carrier\n",
+            "Unique values: 14\n",
+            "['UA' 'DL' 'B6' 'AA' 'NK' 'WN' 'AS' 'YX' '9E' 'HA' 'G4' 'MQ' 'OO' 'F9']\n",
+            "\n",
+            "origin\n",
+            "Unique values: 3\n",
+            "['EWR' 'JFK' 'LGA']\n",
+            "\n",
+            "dest\n",
+            "Unique values: 118\n",
+            "['SMF' 'ATL' 'BQN' 'CHS' 'DTW' 'MIA' 'ORD' 'IAH' 'FLL' 'PBI' 'MCO' 'BNA'\n",
+            " 'DEN' 'MSP' 'HOU' 'MDW' 'MYR' 'SEA' 'CLE' 'SJU' 'PHX' 'LAS' 'STT' 'TPA'\n",
+            " 'RSW' 'DAL' 'IAD' 'SLC' 'STL' 'BZN' 'DFW' 'LAX' 'SFO' 'DCA' 'SNA' 'BOS'\n",
+            " 'SAN' 'SDF' 'CLT' 'PWM' 'RDU' 'SRQ' 'SYR' 'ORF' 'MSY' 'AUS' 'JAX' 'SAT'\n",
+            " 'EGE' 'PHL' 'PIT' 'CVG' 'AVL' 'OGG' 'CMH' 'SAV' 'BUR' 'PVD' 'EYW' 'BTV'\n",
+            " 'GSP' 'IND' 'HNL' 'MCI' 'MKE' 'JAC' 'MEM' 'BGR' 'ILM' 'MSN' 'BUF' 'GRR'\n",
+            " 'OMA' 'PDX' 'MTJ' 'RIC' 'ORH' 'TYS' 'GSO' 'OKC' 'BWI' 'MHT' 'ROC' 'CHO'\n",
+            " 'ALB' 'XNA' 'OAK' 'LIT' 'MDT' 'TUL' 'PSP' 'ONT' 'RNO' 'PSE' 'HDN' 'ROA'\n",
+            " 'DAY' 'BDL' 'DSM' 'VPS' 'ITH' 'BHM' 'CAE' 'SCE' 'BGM' 'LEX' 'HHH' 'AVP'\n",
+            " 'SJC' 'ABQ' 'AGS' 'ACK' 'MVY' 'HYA' 'ANC' 'PNS' 'TVC' 'SBN']\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "cat_cols = ['carrier', 'origin', 'dest']\n",
+        "\n",
+        "for col in cat_cols:\n",
+        "    print(\n",
+        "        col,\n",
+        "        \"Nulls:\", df_clean[col].isnull().sum(),\n",
+        "        \"Blank values:\", (df_clean[col].str.strip() == '').sum()\n",
+        "    )"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "o_PgEF_D3xCz",
+        "outputId": "80c43dd5-2ef4-424c-b3b5-7279a96c2188"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "carrier Nulls: 0 Blank values: 0\n",
+            "origin Nulls: 0 Blank values: 0\n",
+            "dest Nulls: 0 Blank values: 0\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "date_check = pd.to_datetime(\n",
+        "    df_clean[['year', 'month', 'day']],\n",
+        "    errors='coerce'\n",
+        ")\n",
+        "\n",
+        "print(\"Invalid dates:\", date_check.isna().sum())"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "EHq54hY-4BAD",
+        "outputId": "111bbbb5-6bc3-4677-996a-7533996d0e2c"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Invalid dates: 0\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "outlier_cols = ['dep_delay', 'arr_delay', 'air_time']\n",
+        "\n",
+        "for col in outlier_cols:\n",
+        "    Q1 = df_clean[col].quantile(0.25)\n",
+        "    Q3 = df_clean[col].quantile(0.75)\n",
+        "\n",
+        "    IQR = Q3 - Q1\n",
+        "\n",
+        "    lower_limit = Q1 - 1.5 * IQR\n",
+        "    upper_limit = Q3 + 1.5 * IQR\n",
+        "\n",
+        "    outliers = df_clean[\n",
+        "        (df_clean[col] < lower_limit) |\n",
+        "        (df_clean[col] > upper_limit)\n",
+        "    ]\n",
+        "\n",
+        "    print(f\"\\n{col}\")\n",
+        "    print(\"Lower Limit:\", lower_limit)\n",
+        "    print(\"Upper Limit:\", upper_limit)\n",
+        "    print(\"Outliers:\", len(outliers))"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "aMqdWEaK4SqE",
+        "outputId": "c78cc466-ee0e-4fb6-ad3b-7ac163bf6d7c"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "\n",
+            "dep_delay\n",
+            "Lower Limit: -30.0\n",
+            "Upper Limit: 34.0\n",
+            "Outliers: 56865\n",
+            "\n",
+            "arr_delay\n",
+            "Lower Limit: -68.5\n",
+            "Upper Limit: 55.5\n",
+            "Outliers: 38543\n",
+            "\n",
+            "air_time\n",
+            "Lower Limit: -73.0\n",
+            "Upper Limit: 327.0\n",
+            "Outliers: 22988\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "for col in ['dep_delay', 'arr_delay', 'air_time']:\n",
+        "    print(f\"\\n{col}\")\n",
+        "    print(\"Minimum:\", df_clean[col].min())\n",
+        "    print(\"Maximum:\", df_clean[col].max())"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "VHPPwMKX4zbm",
+        "outputId": "efc4a4e1-ca88-4f2f-b4a7-3b899b6066bd"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "\n",
+            "dep_delay\n",
+            "Minimum: -50.0\n",
+            "Maximum: 1813.0\n",
+            "\n",
+            "arr_delay\n",
+            "Minimum: -97.0\n",
+            "Maximum: 1812.0\n",
+            "\n",
+            "air_time\n",
+            "Minimum: 18.0\n",
+            "Maximum: 701.0\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "for col in ['dep_delay', 'arr_delay', 'air_time']:\n",
+        "    print(f\"\\n{col}\")\n",
+        "    print(\"Minimum:\", df_clean[col].min())\n",
+        "    print(\"Maximum:\", df_clean[col].max())"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "gjtHrW7I5N8K",
+        "outputId": "5b26807d-400e-42d5-b4f3-a1617f4d94a6"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "\n",
+            "dep_delay\n",
+            "Minimum: -50.0\n",
+            "Maximum: 1813.0\n",
+            "\n",
+            "arr_delay\n",
+            "Minimum: -97.0\n",
+            "Maximum: 1812.0\n",
+            "\n",
+            "air_time\n",
+            "Minimum: 18.0\n",
+            "Maximum: 701.0\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "print(\"DEP_DELAY\")\n",
+        "print(df_clean['dep_delay'].agg(['min', 'max']))\n",
+        "\n",
+        "print(\"\\nARR_DELAY\")\n",
+        "print(df_clean['arr_delay'].agg(['min', 'max']))\n",
+        "\n",
+        "print(\"\\nAIR_TIME\")\n",
+        "print(df_clean['air_time'].agg(['min', 'max']))"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "q7OR6Qfq5qVn",
+        "outputId": "05c1c8fe-b5a4-42e7-b4c1-a25b3f8fbfb1"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "DEP_DELAY\n",
+            "min     -50.0\n",
+            "max    1813.0\n",
+            "Name: dep_delay, dtype: float64\n",
+            "\n",
+            "ARR_DELAY\n",
+            "min     -97.0\n",
+            "max    1812.0\n",
+            "Name: arr_delay, dtype: float64\n",
+            "\n",
+            "AIR_TIME\n",
+            "min     18.0\n",
+            "max    701.0\n",
+            "Name: air_time, dtype: float64\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "print(\"Original Shape:\", df.shape)\n",
+        "print(\"Cleaned Shape:\", df_clean.shape)\n",
+        "\n",
+        "print(\"Duplicate Rows:\", df_clean.duplicated().sum())\n",
+        "\n",
+        "print(\"\\nRemaining Missing Values:\")\n",
+        "print(df_clean.isnull().sum())\n",
+        "\n",
+        "print(\"\\nData Types:\")\n",
+        "print(df_clean.dtypes)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "maz9-GUr6aX9",
+        "outputId": "518badbe-db99-4cdc-c5f6-c052a5715894"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Original Shape: (435352, 19)\n",
+            "Cleaned Shape: (435352, 19)\n",
+            "Duplicate Rows: 0\n",
+            "\n",
+            "Remaining Missing Values:\n",
+            "year                  0\n",
+            "month                 0\n",
+            "day                   0\n",
+            "dep_time          10738\n",
+            "sched_dep_time        0\n",
+            "dep_delay         10738\n",
+            "arr_time          11453\n",
+            "sched_arr_time        0\n",
+            "arr_delay         12534\n",
+            "carrier               0\n",
+            "flight                0\n",
+            "tailnum            1913\n",
+            "origin                0\n",
+            "dest                  0\n",
+            "air_time          12534\n",
+            "distance              0\n",
+            "hour                  0\n",
+            "minute                0\n",
+            "time_hour             0\n",
+            "dtype: int64\n",
+            "\n",
+            "Data Types:\n",
+            "year                int64\n",
+            "month               int64\n",
+            "day                 int64\n",
+            "dep_time          float64\n",
+            "sched_dep_time      int64\n",
+            "dep_delay         float64\n",
+            "arr_time          float64\n",
+            "sched_arr_time      int64\n",
+            "arr_delay         float64\n",
+            "carrier            object\n",
+            "flight              int64\n",
+            "tailnum            object\n",
+            "origin             object\n",
+            "dest               object\n",
+            "air_time          float64\n",
+            "distance          float64\n",
+            "hour              float64\n",
+            "minute            float64\n",
+            "time_hour          object\n",
+            "dtype: object\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df_clean.to_csv(\n",
+        "    '/content/flights_cleaned.csv',\n",
+        "    index=False\n",
+        ")"
+      ],
+      "metadata": {
+        "id": "4RixoaiLAdRP"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "from google.colab import files\n",
+        "files.download('/content/flights_cleaned.csv',)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 34
+        },
+        "id": "ldYdTK7gAhla",
+        "outputId": "715815e2-9759-49a7-d20a-d2e677aea3af"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "display_data",
+          "data": {
+            "text/plain": [
+              "<IPython.core.display.Javascript object>"
+            ],
+            "application/javascript": [
+              "\n",
+              "    async function download(id, filename, size) {\n",
+              "      if (!google.colab.kernel.accessAllowed) {\n",
+              "        return;\n",
+              "      }\n",
+              "      const div = document.createElement('div');\n",
+              "      const label = document.createElement('label');\n",
+              "      label.textContent = `Downloading \"${filename}\": `;\n",
+              "      div.appendChild(label);\n",
+              "      const progress = document.createElement('progress');\n",
+              "      progress.max = size;\n",
+              "      div.appendChild(progress);\n",
+              "      document.body.appendChild(div);\n",
+              "\n",
+              "      const buffers = [];\n",
+              "      let downloaded = 0;\n",
+              "\n",
+              "      const channel = await google.colab.kernel.comms.open(id);\n",
+              "      // Send a message to notify the kernel that we're ready.\n",
+              "      channel.send({})\n",
+              "\n",
+              "      for await (const message of channel.messages) {\n",
+              "        // Send a message to notify the kernel that we're ready.\n",
+              "        channel.send({})\n",
+              "        if (message.buffers) {\n",
+              "          for (const buffer of message.buffers) {\n",
+              "            buffers.push(buffer);\n",
+              "            downloaded += buffer.byteLength;\n",
+              "            progress.value = downloaded;\n",
+              "          }\n",
+              "        }\n",
+              "      }\n",
+              "      const blob = new Blob(buffers, {type: 'application/binary'});\n",
+              "      const a = document.createElement('a');\n",
+              "      a.href = window.URL.createObjectURL(blob);\n",
+              "      a.download = filename;\n",
+              "      div.appendChild(a);\n",
+              "      a.click();\n",
+              "      div.remove();\n",
+              "    }\n",
+              "  "
+            ]
+          },
+          "metadata": {}
+        },
+        {
+          "output_type": "display_data",
+          "data": {
+            "text/plain": [
+              "<IPython.core.display.Javascript object>"
+            ],
+            "application/javascript": [
+              "download(\"download_545d7e17-7fdf-46f5-a02f-240951eab73c\", \"flights_cleaned.csv\", 46390317)"
+            ]
+          },
+          "metadata": {}
+        }
+      ]
+    }
+  ]
+}
